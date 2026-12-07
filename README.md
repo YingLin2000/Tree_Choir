@@ -25,7 +25,7 @@ camera, and mark the faces they see.
 
 ## What is not in this repository, and where it is
 
-- **Photos and sounds** (`data/trees/`, `data/faces_curated/`, `data/sounds/`, about 760 MB): on OneDrive: [OneDrive link]. Licences are listed per file in the `data/*_meta.csv` files.
+- **Photos and sounds** (`data/trees/`, `data/faces_curated/`, `data/sounds/`, about 760 MB): on OneDrive: https://liveuclac-my.sharepoint.com/:f:/g/personal/ucbv678_ucl_ac_uk/IgCoOohP8YDVTajFWHlPULHeAXxjeEC7wdRjHRN3ymcl8XY?e=R7Y8Nu. Licences are listed per file in the `data/*_meta.csv` files.
 - **The 50 manually collected trees** and every image made from them: not published, because they were saved from Google Images and their licences are unknown. Their scores and face boxes are in `analysis/`.
 - **Faces in Things** (Hamilton et al., ECCV 2024): https://github.com/mhamilton723/FacesInThings
 - **RetinaFace code**: https://github.com/biubug6/Pytorch_Retinaface (put in `ext/`). Pretrained weights from the elliottzheng/face-detection release. The fine-tuned weights (300 MB) are not included.
