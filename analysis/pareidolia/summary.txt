@@ -1,0 +1,10 @@
+Trees: 50 (manually collected, all seen as faces by a person)
+Haar strict found a face: 11/50
+Haar guided found a face: 47/50 (average 4.3 boxes per tree)
+CLIP face score > 0.5: 45/50
+Ordinary face model (RetinaFace) found a face (score >= 0.5): 4/50 (8%), average best score 0.10
+Pareidolia model (fine-tuned) found a face (score >= 0.5): 50/50 (100%), average best score 0.96
+Box agreement with the box a person drew (IoU, 49 trees; 0.5 or more = same place):
+  Haar: average 0.15, same place in 5/49
+  Ordinary: average 0.23, same place in 6/49
+  Pareidolia: average 0.57, same place in 34/49

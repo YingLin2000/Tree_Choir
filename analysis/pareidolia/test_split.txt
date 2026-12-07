@@ -1,0 +1,3 @@
+Faces in Things test split: 1320 images (not used for training)
+Ordinary face model: found 88/1739 faces (5%); 104 of its 192 boxes matched no face (precision 46%)
+Pareidolia model: found 1185/1739 faces (68%); 1913 of its 3098 boxes matched no face (precision 38%)

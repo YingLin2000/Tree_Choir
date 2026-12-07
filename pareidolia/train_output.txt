@@ -1,0 +1,186 @@
+C:\Users\linyi\Desktop\TreeChoir\.venv-gpu\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+C:\Users\linyi\Desktop\TreeChoir\.venv-gpu\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=None`.
+  warnings.warn(msg)
+train images: 3217  batches/epoch: 402  epochs: 20
+  epoch 1 batch 50/402 loc 2.430 class 3.169
+  epoch 1 batch 100/402 loc 2.252 class 2.835
+  epoch 1 batch 150/402 loc 2.185 class 2.727
+  epoch 1 batch 200/402 loc 2.151 class 2.665
+  epoch 1 batch 250/402 loc 2.098 class 2.608
+  epoch 1 batch 300/402 loc 2.086 class 2.586
+  epoch 1 batch 350/402 loc 2.049 class 2.541
+  epoch 1 batch 400/402 loc 2.031 class 2.511
+epoch 1/20 lr 0.001 loc 2.032 class 2.513 574s (total 9.6 min)
+  epoch 2 batch 50/402 loc 1.661 class 2.129
+  epoch 2 batch 100/402 loc 1.654 class 2.146
+  epoch 2 batch 150/402 loc 1.681 class 2.167
+  epoch 2 batch 200/402 loc 1.675 class 2.143
+  epoch 2 batch 250/402 loc 1.688 class 2.165
+  epoch 2 batch 300/402 loc 1.703 class 2.171
+  epoch 2 batch 350/402 loc 1.709 class 2.183
+  epoch 2 batch 400/402 loc 1.705 class 2.173
+epoch 2/20 lr 0.001 loc 1.703 class 2.172 501s (total 17.9 min)
+  epoch 3 batch 50/402 loc 1.477 class 2.013
+  epoch 3 batch 100/402 loc 1.523 class 2.038
+  epoch 3 batch 150/402 loc 1.563 class 2.053
+  epoch 3 batch 200/402 loc 1.557 class 2.055
+  epoch 3 batch 250/402 loc 1.558 class 2.055
+  epoch 3 batch 300/402 loc 1.571 class 2.077
+  epoch 3 batch 350/402 loc 1.582 class 2.084
+  epoch 3 batch 400/402 loc 1.581 class 2.077
+epoch 3/20 lr 0.001 loc 1.580 class 2.077 497s (total 26.2 min)
+  epoch 4 batch 50/402 loc 1.410 class 2.001
+  epoch 4 batch 100/402 loc 1.415 class 1.996
+  epoch 4 batch 150/402 loc 1.471 class 2.021
+  epoch 4 batch 200/402 loc 1.483 class 2.043
+  epoch 4 batch 250/402 loc 1.484 class 2.027
+  epoch 4 batch 300/402 loc 1.493 class 2.020
+  epoch 4 batch 350/402 loc 1.501 class 2.020
+  epoch 4 batch 400/402 loc 1.489 class 2.013
+epoch 4/20 lr 0.001 loc 1.492 class 2.016 494s (total 34.4 min)
+  epoch 5 batch 50/402 loc 1.380 class 1.847
+  epoch 5 batch 100/402 loc 1.371 class 1.870
+  epoch 5 batch 150/402 loc 1.395 class 1.899
+  epoch 5 batch 200/402 loc 1.404 class 1.917
+  epoch 5 batch 250/402 loc 1.399 class 1.920
+  epoch 5 batch 300/402 loc 1.417 class 1.917
+  epoch 5 batch 350/402 loc 1.432 class 1.934
+  epoch 5 batch 400/402 loc 1.438 class 1.937
+epoch 5/20 lr 0.001 loc 1.437 class 1.936 494s (total 42.7 min)
+  epoch 6 batch 50/402 loc 1.455 class 1.964
+  epoch 6 batch 100/402 loc 1.454 class 1.955
+  epoch 6 batch 150/402 loc 1.407 class 1.902
+  epoch 6 batch 200/402 loc 1.406 class 1.910
+  epoch 6 batch 250/402 loc 1.404 class 1.912
+  epoch 6 batch 300/402 loc 1.404 class 1.914
+  epoch 6 batch 350/402 loc 1.402 class 1.930
+  epoch 6 batch 400/402 loc 1.395 class 1.925
+epoch 6/20 lr 0.001 loc 1.394 class 1.925 503s (total 51.1 min)
+  epoch 7 batch 50/402 loc 1.346 class 1.919
+  epoch 7 batch 100/402 loc 1.345 class 1.894
+  epoch 7 batch 150/402 loc 1.337 class 1.874
+  epoch 7 batch 200/402 loc 1.323 class 1.855
+  epoch 7 batch 250/402 loc 1.328 class 1.863
+  epoch 7 batch 300/402 loc 1.329 class 1.868
+  epoch 7 batch 350/402 loc 1.335 class 1.868
+  epoch 7 batch 400/402 loc 1.338 class 1.872
+epoch 7/20 lr 0.001 loc 1.336 class 1.871 494s (total 59.3 min)
+  epoch 8 batch 50/402 loc 1.293 class 1.775
+  epoch 8 batch 100/402 loc 1.303 class 1.826
+  epoch 8 batch 150/402 loc 1.308 class 1.837
+  epoch 8 batch 200/402 loc 1.305 class 1.825
+  epoch 8 batch 250/402 loc 1.296 class 1.826
+  epoch 8 batch 300/402 loc 1.290 class 1.832
+  epoch 8 batch 350/402 loc 1.287 class 1.828
+  epoch 8 batch 400/402 loc 1.297 class 1.836
+epoch 8/20 lr 0.001 loc 1.296 class 1.835 490s (total 67.5 min)
+  epoch 9 batch 50/402 loc 1.212 class 1.766
+  epoch 9 batch 100/402 loc 1.252 class 1.800
+  epoch 9 batch 150/402 loc 1.275 class 1.836
+  epoch 9 batch 200/402 loc 1.294 class 1.849
+  epoch 9 batch 250/402 loc 1.280 class 1.828
+  epoch 9 batch 300/402 loc 1.276 class 1.823
+  epoch 9 batch 350/402 loc 1.280 class 1.821
+  epoch 9 batch 400/402 loc 1.280 class 1.818
+epoch 9/20 lr 0.001 loc 1.284 class 1.822 493s (total 75.7 min)
+  epoch 10 batch 50/402 loc 1.198 class 1.768
+  epoch 10 batch 100/402 loc 1.237 class 1.782
+  epoch 10 batch 150/402 loc 1.232 class 1.764
+  epoch 10 batch 200/402 loc 1.232 class 1.767
+  epoch 10 batch 250/402 loc 1.243 class 1.781
+  epoch 10 batch 300/402 loc 1.238 class 1.783
+  epoch 10 batch 350/402 loc 1.239 class 1.780
+  epoch 10 batch 400/402 loc 1.243 class 1.778
+epoch 10/20 lr 0.001 loc 1.244 class 1.778 500s (total 84.1 min)
+  epoch 11 batch 50/402 loc 1.133 class 1.625
+  epoch 11 batch 100/402 loc 1.135 class 1.664
+  epoch 11 batch 150/402 loc 1.134 class 1.662
+  epoch 11 batch 200/402 loc 1.146 class 1.681
+  epoch 11 batch 250/402 loc 1.148 class 1.681
+  epoch 11 batch 300/402 loc 1.147 class 1.677
+  epoch 11 batch 350/402 loc 1.167 class 1.696
+  epoch 11 batch 400/402 loc 1.180 class 1.711
+epoch 11/20 lr 0.001 loc 1.182 class 1.713 487s (total 92.2 min)
+  epoch 12 batch 50/402 loc 1.091 class 1.576
+  epoch 12 batch 100/402 loc 1.151 class 1.645
+  epoch 12 batch 150/402 loc 1.151 class 1.663
+  epoch 12 batch 200/402 loc 1.162 class 1.688
+  epoch 12 batch 250/402 loc 1.183 class 1.704
+  epoch 12 batch 300/402 loc 1.181 class 1.701
+  epoch 12 batch 350/402 loc 1.182 class 1.707
+  epoch 12 batch 400/402 loc 1.185 class 1.717
+epoch 12/20 lr 0.001 loc 1.185 class 1.717 475s (total 100.1 min)
+  epoch 13 batch 50/402 loc 1.015 class 1.592
+  epoch 13 batch 100/402 loc 1.032 class 1.605
+  epoch 13 batch 150/402 loc 1.066 class 1.633
+  epoch 13 batch 200/402 loc 1.101 class 1.665
+  epoch 13 batch 250/402 loc 1.111 class 1.678
+  epoch 13 batch 300/402 loc 1.117 class 1.675
+  epoch 13 batch 350/402 loc 1.119 class 1.680
+  epoch 13 batch 400/402 loc 1.127 class 1.688
+epoch 13/20 lr 0.001 loc 1.127 class 1.689 477s (total 108.0 min)
+  epoch 14 batch 50/402 loc 1.064 class 1.568
+  epoch 14 batch 100/402 loc 1.078 class 1.589
+  epoch 14 batch 150/402 loc 1.086 class 1.598
+  epoch 14 batch 200/402 loc 1.083 class 1.599
+  epoch 14 batch 250/402 loc 1.083 class 1.612
+  epoch 14 batch 300/402 loc 1.088 class 1.616
+  epoch 14 batch 350/402 loc 1.091 class 1.623
+  epoch 14 batch 400/402 loc 1.098 class 1.642
+epoch 14/20 lr 0.001 loc 1.100 class 1.642 478s (total 116.0 min)
+  epoch 15 batch 50/402 loc 1.044 class 1.589
+  epoch 15 batch 100/402 loc 0.988 class 1.583
+  epoch 15 batch 150/402 loc 0.961 class 1.543
+  epoch 15 batch 200/402 loc 0.945 class 1.532
+  epoch 15 batch 250/402 loc 0.941 class 1.523
+  epoch 15 batch 300/402 loc 0.940 class 1.511
+  epoch 15 batch 350/402 loc 0.928 class 1.492
+  epoch 15 batch 400/402 loc 0.915 class 1.473
+epoch 15/20 lr 0.0001 loc 0.914 class 1.472 483s (total 124.0 min)
+  epoch 16 batch 50/402 loc 0.827 class 1.295
+  epoch 16 batch 100/402 loc 0.843 class 1.368
+  epoch 16 batch 150/402 loc 0.824 class 1.375
+  epoch 16 batch 200/402 loc 0.820 class 1.364
+  epoch 16 batch 250/402 loc 0.834 class 1.367
+  epoch 16 batch 300/402 loc 0.830 class 1.361
+  epoch 16 batch 350/402 loc 0.834 class 1.367
+  epoch 16 batch 400/402 loc 0.834 class 1.366
+epoch 16/20 lr 0.0001 loc 0.836 class 1.369 528s (total 132.9 min)
+  epoch 17 batch 50/402 loc 0.859 class 1.385
+  epoch 17 batch 100/402 loc 0.820 class 1.363
+  epoch 17 batch 150/402 loc 0.800 class 1.325
+  epoch 17 batch 200/402 loc 0.806 class 1.328
+  epoch 17 batch 250/402 loc 0.800 class 1.317
+  epoch 17 batch 300/402 loc 0.806 class 1.314
+  epoch 17 batch 350/402 loc 0.814 class 1.327
+  epoch 17 batch 400/402 loc 0.810 class 1.326
+epoch 17/20 lr 0.0001 loc 0.809 class 1.327 482s (total 140.9 min)
+  epoch 18 batch 50/402 loc 0.725 class 1.249
+  epoch 18 batch 100/402 loc 0.747 class 1.267
+  epoch 18 batch 150/402 loc 0.743 class 1.246
+  epoch 18 batch 200/402 loc 0.755 class 1.268
+  epoch 18 batch 250/402 loc 0.767 class 1.283
+  epoch 18 batch 300/402 loc 0.770 class 1.278
+  epoch 18 batch 350/402 loc 0.779 class 1.289
+  epoch 18 batch 400/402 loc 0.781 class 1.288
+epoch 18/20 lr 0.0001 loc 0.780 class 1.287 519s (total 149.5 min)
+  epoch 19 batch 50/402 loc 0.780 class 1.280
+  epoch 19 batch 100/402 loc 0.785 class 1.292
+  epoch 19 batch 150/402 loc 0.781 class 1.290
+  epoch 19 batch 200/402 loc 0.767 class 1.273
+  epoch 19 batch 250/402 loc 0.765 class 1.274
+  epoch 19 batch 300/402 loc 0.759 class 1.269
+  epoch 19 batch 350/402 loc 0.757 class 1.262
+  epoch 19 batch 400/402 loc 0.757 class 1.265
+epoch 19/20 lr 1e-05 loc 0.757 class 1.264 578s (total 159.2 min)
+  epoch 20 batch 50/402 loc 0.783 class 1.281
+  epoch 20 batch 100/402 loc 0.758 class 1.268
+  epoch 20 batch 150/402 loc 0.764 class 1.274
+  epoch 20 batch 200/402 loc 0.771 class 1.286
+  epoch 20 batch 250/402 loc 0.759 class 1.272
+  epoch 20 batch 300/402 loc 0.752 class 1.268
+  epoch 20 batch 350/402 loc 0.750 class 1.267
+  epoch 20 batch 400/402 loc 0.752 class 1.268
+epoch 20/20 lr 1e-05 loc 0.751 class 1.266 803s (total 172.6 min)
+saved C:\Users\linyi\Desktop\TreeChoir\pareidolia\weights\Resnet50_pareidolia.pth

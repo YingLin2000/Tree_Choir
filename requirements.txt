@@ -1,0 +1,8 @@
+flask>=3.0
+numpy>=2.0
+opencv-python<5        # OpenCV 5 removed CascadeClassifier
+pillow>=10
+requests>=2.31
+pandas>=2.0            # pareidolia/ scripts only
+torch>=2.4             # CLIP and the pareidolia detector; a CUDA build is needed only for training
+transformers>=5.0      # CLIP ViT-B/32

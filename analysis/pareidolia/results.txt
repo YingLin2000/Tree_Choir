@@ -1,0 +1,9 @@
+      clip at 0.5: mine 45/50, web 93/93, control 1/32, inat 17/1727
+     plain at 0.5: mine 4/50, web 6/93, control 3/32, inat 76/1727
+pareidolia at 0.5: mine 50/50, web 90/93, control 11/32, inat 690/1727
+
+Threshold sweep, pareidolia model (faces found in face trees vs. no-face trees):
+  0.3: mine 50/50, control 19/32, all iNaturalist 1091/1727
+  0.5: mine 50/50, control 11/32, all iNaturalist 690/1727
+  0.7: mine 50/50, control 5/32, all iNaturalist 351/1727
+  0.9: mine 42/50, control 0/32, all iNaturalist 73/1727

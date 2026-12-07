@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TreeChoir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F6F2;--paper2:#ECEAE4;--ink:#111111;--moss:#111111;--sig:#D7261E;--sans:"Inter",system-ui,sans-serif;--serif:"Newsreader",Georgia,serif;--mono:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:var(--sans);cursor:pointer}
+.mono{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.sig{color:var(--sig)} .moss{color:var(--moss)} .dim{opacity:.68}
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px 48px;background:var(--paper);border-bottom:1px solid rgba(17,17,17,.22)}
+nav .links{display:flex;gap:28px;white-space:nowrap}
+nav .links a{text-decoration:none;font-size:14px}
+nav .links a:hover{text-decoration:underline;text-underline-offset:4px}
+nav .links a.on{color:var(--sig);font-weight:500}
+section{display:none;padding:56px 48px 96px}
+section.on{display:block}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.025em;font-optical-sizing:auto}
+h1{font-size:clamp(96px,11vw,168px);line-height:.9}
+h2{font-size:clamp(44px,4.6vw,64px);line-height:1.02;margin-top:6px}
+.lede{font-family:var(--serif);font-size:22px;line-height:1.45;max-width:600px}
+.btn{display:inline-block;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:12px 20px;font-size:14px;font-weight:500;letter-spacing:0;text-decoration:none;transition:background .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--sig);border-color:var(--sig);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sig{background:var(--sig);border-color:var(--sig);color:var(--paper)}
+.btn:disabled{opacity:.35;cursor:default}
+.chip{border:1px solid rgba(17,17,17,.35);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--paper)}
+.tag{position:absolute;background:var(--sig);color:#fff;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;font-weight:600}
+/* cover */
+#cover{padding:0}
+#cover.on{display:grid;grid-template-columns:1fr minmax(420px,40%);height:calc(100vh - var(--chrome,113px));min-height:520px}
+#cover .left{padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+#cover .copy{max-width:560px;transition:opacity 1s ease 1.5s}
+#cover .copy p{font-family:var(--serif);font-size:clamp(21px,1.9vw,26px);line-height:1.45;margin:0}
+#cover .copy a{display:inline-block;margin-top:18px;font-size:15px}
+#cover .splash{position:absolute;left:0;right:0;top:0;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none;transition:opacity 1.6s ease}
+#cover .splash img{width:min(70%,900px);height:auto;display:block}
+#cover .plate{transition:opacity 1s ease 1.4s}
+#cover.intro{cursor:pointer}
+#cover.intro .plate,#cover.intro .copy{opacity:0;pointer-events:none;transition:opacity .4s ease 0s}
+#cover.intro .splash{transition:opacity 1s ease .3s}
+#siteSnd{position:fixed;left:40px;bottom:14px;z-index:90;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:7px 14px;min-height:28px;cursor:pointer;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#siteSnd:hover,#siteSnd:focus-visible{background:var(--ink);color:var(--paper)}
+#cover:not(.intro) .splash{opacity:0}
+@keyframes breatheT{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.985)}}
+#cover.intro .splash img{animation:breatheT 3.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#cover.intro .splash img{animation:none}}
+#cover .plate{position:relative;overflow:hidden;border-left:1px solid var(--ink)}
+#cover .plate img{width:100%;height:100%;object-fit:cover;display:block}
+#cover{position:relative}
+#cover::before{content:"";position:absolute;inset:0;background:url(/web/background_lines.png) left top/auto 100% repeat-x;opacity:.15;pointer-events:none;z-index:0}
+#pal{position:relative}#pal>*{position:relative;z-index:1}
+#vote{position:relative}#vote>*{position:relative;z-index:1}
+#vote::before{content:"";position:absolute;inset:0;background:url(/web/background_lines.png) left top/auto 100% repeat-x;opacity:.15;pointer-events:none;z-index:0}
+#pal::before{content:"";position:absolute;inset:0;background:url(/web/background_lines.png) left top/auto 100% repeat-x;opacity:.15;pointer-events:none;z-index:0}
+#cover>*{position:relative;z-index:1}
+#cover .plate .real{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+#cover .plate:hover .real{opacity:1}
+#cover .plate{cursor:pointer;background:var(--paper)}
+#cover .plate .tag,#cover .plate .facebox{transition:opacity .3s ease}
+#cover .plate:hover .pin>.tag,#cover .plate:hover .facebox{opacity:0}
+#cover .pin{position:absolute;top:0;left:50%;height:100%;min-width:100%;aspect-ratio:3/4;transform:translateX(-50%)}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes peek{0%,28%,100%{opacity:0}6%,20%{opacity:.9}}
+#cover .plate .facebox{animation:breathe 2.6s ease-in-out infinite}
+#cover:not(.intro) .plate .real{animation:peek 10s ease-in-out 3.4s infinite}
+#cover .plate:hover .real{animation:none;opacity:1}
+#cover .plate:hover .facebox{animation:none}
+.aboutpic{position:relative}.aboutpic img{width:100%;display:block}.aboutpic .real{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.aboutpic:hover .real,.aboutpic:focus-visible .real{opacity:1}
+@media (prefers-reduced-motion:reduce){#cover .plate .facebox,#cover .plate .real{animation:none}}
+#cover .enter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(247,246,242,.45);opacity:0;transition:opacity .45s ease;text-decoration:none;z-index:2}
+#cover .plate:hover .enter,#cover .enter:focus-visible{opacity:1}
+#cover .enter .tag{position:static;font-size:14px;padding:8px 16px;opacity:1}
+.facebox{position:absolute;border:2.5px solid var(--sig)}
+/* census */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:28px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:28px}
+.search{flex:1;min-width:320px;display:flex;border:1px solid var(--ink)}
+.search input{flex:1;border:0;background:transparent;padding:12px 16px;font-family:var(--serif);font-style:italic;font-size:20px;outline:none;color:var(--ink)}
+.search button{border:0;border-left:1px solid var(--ink);background:transparent;padding:0 20px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:40px 24px}
+.face{position:relative;aspect-ratio:5/6;overflow:hidden;background:var(--paper2);perspective:900px;cursor:pointer;user-select:none}
+.face img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .22s ease-in;pointer-events:none}
+.face.turn img{transform:rotateY(90deg)}
+.face .flip{position:absolute;right:8px;bottom:8px;background:var(--paper);font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;opacity:0;transition:opacity .2s}
+.face:hover .flip{opacity:1}
+.face .mk{position:absolute;border:2px dashed var(--ink);background:rgba(247,246,242,.12);pointer-events:none}
+.face .mk.mine{border:2.5px solid var(--sig)}
+.face.drawing{cursor:crosshair;outline:3px solid var(--sig)}
+.name{font-family:var(--serif);font-size:22px;margin:12px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;gap:8px;padding-top:2px;font-size:12px;color:rgba(17,17,17,.7)}
+.acts{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;border-top:1px solid rgba(17,17,17,.15);padding-top:8px}
+.acts button{border:0;background:transparent;font-size:13px;padding:0;color:var(--ink);opacity:.75}
+.acts button:hover{opacity:1;color:var(--sig)}
+.acts button.on{color:var(--sig);opacity:1;font-weight:600}
+.more{display:block;margin:40px auto 0}
+/* pal */
+#pal.on{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cam{display:flex;gap:16px;align-items:flex-start}
+.cam .box{position:relative;width:300px;aspect-ratio:5/6;background:var(--paper2);border:1px solid var(--ink);overflow:hidden}
+.cam video,.cam .box img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+#youBox::before,#palBox:empty::before{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:13px;color:rgba(17,17,17,.55)}
+#youBox::before{content:"Camera off"}
+#palBox:empty::before{content:"Your tree pal appears here";background:url(/web/plate0001.png) center/cover;opacity:.25;color:var(--ink);font-size:15px}
+.cam video{filter:grayscale(1) contrast(1.15);transform:scaleX(-1)}
+.spot{position:absolute;border:2.5px solid var(--sig)}
+.palstory{font-family:var(--serif);font-size:21px;line-height:1.5;margin:18px 0}
+/* ensemble */
+.stage{position:relative;height:min(720px,78vh);min-height:600px;margin-top:24px;background:var(--paper2);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+#conductor{position:absolute;width:168px;height:126px;transform:translate(-50%,-50%);border:1px solid var(--ink);background:var(--paper);overflow:hidden;z-index:3}
+#conductor video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(1) contrast(1.1);position:relative}
+table.ctable td:first-child{white-space:nowrap;padding-right:24px}
+#conductor span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:10px;color:rgba(17,17,17,.6)}
+#conductor.live{border:2px solid var(--sig)}
+#conductor.live span{display:none}
+.stage svg{position:absolute;inset:0;pointer-events:none}
+.pile{position:absolute;width:108px;height:124px;cursor:pointer;transform:translate(-50%,-50%);z-index:1}
+.pile:hover{z-index:5}
+.pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:3px solid var(--paper);box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s ease}
+.pile:hover img{transform:translate(var(--dx),var(--dy)) rotate(var(--r2)) scale(.92)!important}
+.pile .cap{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:12px;text-align:center;white-space:nowrap;font-size:12px;transition:margin .35s}
+.pile:hover .cap{margin-top:118px}
+.pile .cap b{display:block;color:var(--sig);font-weight:500}
+.pile.playing img{border-color:var(--sig)}
+.pile.pal img:first-child{border-color:var(--sig);border-width:5px}
+/* vote */
+#vote.on{display:grid;grid-template-columns:1fr minmax(380px,520px);gap:56px;align-items:start}
+.vframe{width:100%;max-height:68vh;aspect-ratio:5/6;overflow:hidden;border:1px solid var(--ink);background:var(--paper2)}
+.vframe{position:relative;user-select:none}
+.vframe img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.vframe.drawing{cursor:crosshair;outline:3px solid var(--sig);outline-offset:-3px}
+.vframe .mk{position:absolute;border:2.5px solid var(--sig)}
+.vhint{min-height:24px;margin-top:10px;font-size:15px;color:var(--sig)}
+.vbtns{display:flex;gap:12px;margin-top:16px}
+.vbtns .btn{flex:1;font-size:16px;padding:18px}
+.meter{height:10px;background:rgba(17,17,17,.12);margin:8px 0 14px}
+.meter i{display:block;height:100%;background:var(--sig)}
+.verdict{border-top:1px solid var(--ink);padding-top:16px;margin-top:28px;font-size:14px;line-height:1.7;max-width:600px}
+/* about + log */
+#about .cols{display:grid;grid-template-columns:420px 1fr;gap:72px}
+.block{border-top:1px solid var(--ink);padding-top:18px;margin-top:36px}
+.block p{font-family:var(--serif);font-size:20px;line-height:1.55;margin:12px 0;max-width:680px}
+#log .block p{font-size:19px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+table.t td,table.t th{border-bottom:1px solid rgba(17,17,17,.25);padding:8px 10px;text-align:left}
+table.t th{font-weight:600;font-size:12px}
+.step{display:grid;grid-template-columns:60px 1fr;gap:16px;border-top:1px solid var(--ink);padding:18px 0}
+.step b{font-family:var(--serif);font-weight:400;font-size:28px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.modal .box{background:var(--paper);max-width:640px;padding:32px;border:1px solid var(--ink)}
+.modal .box p{font-family:var(--serif);font-size:20px;line-height:1.55;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;font-size:14px;display:none;z-index:60;max-width:80vw}
+#stopAll{position:fixed;right:24px;bottom:24px;z-index:70;display:none}
+/* research */
+#research .lede{max-width:760px;margin:20px 0 28px}
+.rtable{max-width:1100px}
+.rtable td{vertical-align:top;font-size:15px}
+.rtable td:not(:first-child),.rtable th:not(:first-child){text-align:right;font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.rtable th:not(:first-child){font-family:var(--sans);font-size:12px}
+.rtable tr.hl td{color:var(--sig);border-bottom:2px solid var(--sig)}
+.rtable tr.hl td .dim{color:var(--ink)}
+.note{font-size:13px;opacity:.7;max-width:760px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.bfig{margin:40px 0 0}
+.bfig video{width:100%;display:block;background:var(--paper2);border:1px solid var(--ink)}
+figcaption{font-size:13px;line-height:1.55;opacity:.75;margin-top:8px}
+.bstills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 0}
+.bstills figure{margin:0}.bstills img{width:100%;display:block;border:1px solid rgba(17,17,17,.2)}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.examples figure{margin:0}.examples img{width:100%;aspect-ratio:7/4;object-fit:contain;background:var(--paper2);display:block}
+.examples figcaption,.bstills figcaption{font-family:var(--mono);font-size:12px;margin-top:6px}
+@media (max-width:900px){.rgrid,.examples,.bstills{grid-template-columns:1fr}}
+/* accessibility (WCAG 2.2 AA): 24px targets, visible keyboard focus, less motion when asked */
+.acts button{min-height:24px;padding:3px 0}
+.chip,.btn{min-height:32px}
+:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer{padding:20px 48px;border-top:1px solid rgba(17,17,17,.22);display:flex;justify-content:space-between;font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#cover" class="mono" style="font-weight:500;text-decoration:none">TreeChoir ●</a>
+  <div class="links">
+    <a href="#census">I The trees</a><a href="#pal">II Meet your tree pal</a><a href="#ensemble">III Choir &amp; orchestra</a><a href="#vote">IV Do you see a face</a><a href="#research">V What the machines see</a><a href="#about">About</a>
+  </div>
+  <span id="status" class="dim" hidden style="font-size:13px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">loading…</span>
+</nav>
+
+<!-- COVER -->
+<section id="cover" class="intro">
+  <h1 class="splash"><img src="/web/title_twigs.png" alt="TreeChoir"></h1>
+  <div class="left">
+    <div class="copy">
+      <p>TreeChoir is a project about pareidolia, the perception of faces in things that have none. The project tested four face detection models on tree photographs and compared what they found with the faces a person sees. Through a series of interactions, visitors can also become part of the research.</p>
+      <a href="#about">Find out the story behind this project ▸</a>
+    </div>
+  </div>
+  <div class="plate">
+    <div class="pin"><img src="/web/plate_hover.png" alt="Halftone of the silk floss tree in Shenzhen"><img class="real" src="/web/plate_hover_photo.jpg" alt="Photo of the silk floss tree in Shenzhen">
+      <div class="tag" style="left:35%;top:38%;transform:translateY(-100%)">FACE DETECTED</div>
+      <div class="facebox" style="left:35%;top:38%;width:23%;height:37%"></div>
+    </div>
+    <div style="position:absolute;left:16px;bottom:12px;font-size:13px;background:var(--paper);padding:2px 8px">Silk floss tree · Shenzhen</div>
+    <a class="enter" href="#census"><span class="tag">ENTER THE FOREST</span></a>
+  </div>
+</section>
+
+<!-- CENSUS -->
+<section id="census">
+  <div class="head" style="display:block">
+    <div><h2 style="white-space:nowrap;font-size:clamp(36px,4.4vw,72px)">Trees from around the world</h2></div>
+    <div class="dim" style="font-size:14px;line-height:1.6;max-width:760px;margin-top:14px">Tree photos from iNaturalist, Wikimedia Commons and my own collection. Face detection sorts them into the choir and the orchestra.<br>Click a card to flip it: halftone, lines, photo. Press “story” to read a tree’s story, or “mark the face” to draw a box around a face you see.</div>
+  </div>
+  <div class="bar">
+    <form class="search" id="searchForm"><input id="q" placeholder="Search the trees — try “old”, “smiling”, “moss”"><button>↵</button></form>
+    <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+  <div id="searchInfo" class="dim" style="font-size:12px;margin:-12px 0 20px"></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn ghost more" id="more">Show more trees</button>
+</section>
+
+<!-- PAL -->
+<section id="pal">
+  <div>
+    
+    <h2>Meet your tree pal</h2>
+    <p class="lede">Turn on the camera. A face detector finds your face, and CLIP, an image model, compares it with the faces of the 50 manually collected trees. Your tree pal is the tree whose face looks most like yours.</p>
+    <div style="display:flex;gap:10px;margin:24px 0 14px;flex-wrap:wrap">
+      <button class="btn" id="camBtn">● Turn on camera</button>
+      <button class="btn sig" id="pairBtn" disabled>Meet my tree pal</button>
+    </div>
+    <div class="dim" style="font-size:13px;max-width:560px">Privacy: the camera image is used only to find and compare your face for this match. It is processed on this computer and is not stored or shared.</div>
+    <div id="palText"></div>
+  </div>
+  <div>
+    <div class="cam">
+      <div class="box" id="youBox"><video id="video" autoplay playsinline muted></video></div>
+      <div class="box" id="palBox"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;width:616px;margin-top:10px;font-size:12px">
+      <span id="youLbl">you</span><span id="pairLbl" class="sig"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ENSEMBLE -->
+<section id="ensemble">
+  <div class="head">
+    <div><h2 style="white-space:nowrap;font-size:clamp(36px,4.4vw,72px)">Welcome to the tree choir</h2></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn sig" id="singBtn">▶ Hear them together</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div id="conductor"><video id="sVideo" autoplay playsinline muted></video><span>You are the conductor</span></div>
+  <div style="display:flex;justify-content:center;margin:18px 0 0"><button class="btn" id="sOn">● Sing with camera</button></div>
+  <div id="singRow" style="display:flex;gap:28px;align-items:center;margin:36px 0 8px;flex-wrap:wrap">
+    <div>
+      <div style="font-family:var(--serif);font-size:26px;line-height:1.25;margin:6px 0 10px">You are the conductor. Use your mouth, your eyes and both hands.</div>
+      <table class="t ctable" style="max-width:760px;font-size:14px;margin:0 0 14px">
+        <tr><td><b>Mouth</b></td><td>Shape a vowel: a, e, i, o or u. The choir sings it. Close your mouth and they stop.</td></tr>
+        <tr><td><b>Eyes</b></td><td>Open wide for higher notes. Close them for lower notes.</td></tr>
+        <tr><td><b>Left hand</b></td><td>Fist: the orchestra plays quietly. Open hand: the orchestra plays loudly.</td></tr>
+        <tr><td><b>Right hand</b></td><td>1 finger: bass · 2: tenor · 3: alto · 4: soprano · Fist: all four voices.</td></tr>
+      </table>
+    </div>
+    <div style="text-align:center;min-width:170px"><div id="sVowel" style="font-family:var(--serif);font-size:120px;line-height:1">–</div><div class="mono dim" id="sInfo" style="font-size:11px;line-height:1.6">vowel</div></div>
+  </div>
+</section>
+
+<!-- VOTE -->
+<section id="vote">
+  <div>
+    
+    <h2>Do you see a face?</h2>
+    <p class="lede">Help us find the faces. Look at each tree and tell us if you see one.</p>
+    <div class="verdict" id="verdict"><span class="dim">Only yes or no is counted. Nothing about you is kept.</span></div>
+    <div id="voteStats" style="display:flex;gap:40px;margin-top:20px"></div>
+  </div>
+  <div>
+    <div class="vframe" id="vFrame"><img id="vImg" alt="A tree"></div>
+    <div id="vHint" class="vhint"></div>
+    <div class="vbtns"><button class="btn" id="vYes">Yes, a face</button><button class="btn ghost" id="vNo">No, just a tree</button></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase" class="dim"><span id="vCount"></span><button class="chip" id="vNext">skip ▸</button></div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  
+  <h2>Do face detectors see the faces<br>people see in trees?</h2>
+  <p class="lede">The test set is 50 tree photographs that I collected by hand. Each one shows a face that I see in the bark, and I drew a box around it that holds every feature of that face.</p>
+  <p class="lede">The control set is 1,727 tree photographs from iNaturalist, a site where people share photos of plants and animals. Almost no one has reported a face in them. Four face detection models were run on both sets.</p>
+
+  <table class="t rtable">
+    <tr><th>Model</th><th>Detections in test set<br><span class="dim">(n = 50)</span></th><th>Box agrees with annotation<br><span class="dim">(IoU ≥ 0.5, n = 49)</span></th><th>Detections in control set<br><span class="dim">(n = 1,727)</span></th></tr>
+    <tr><td>Haar cascade, strict<br><span class="dim">Viola–Jones (2001), OpenCV, minNeighbors 6</span></td><td>11</td><td rowspan="2">5</td><td>3 <span class="dim">(0.2%)</span></td></tr>
+    <tr><td>Haar cascade, permissive<br><span class="dim">minNeighbors 1</span></td><td>47</td><td>1,409 <span class="dim">(82%)</span></td></tr>
+    <tr><td>CLIP ViT-B/32<br><span class="dim">image–text similarity, no localisation</span></td><td>45</td><td class="dim">–</td><td>17 <span class="dim">(1%)</span></td></tr>
+    <tr><td>RetinaFace, ResNet-50<br><span class="dim">pretrained on human faces (WIDER FACE)</span></td><td>4</td><td>6</td><td>76 <span class="dim">(4%)</span></td></tr>
+    <tr class="hl"><td>RetinaFace, fine-tuned on pareidolia<br><span class="dim">this project, Faces in Things</span></td><td>50</td><td>34</td><td>690 <span class="dim">(40%)</span></td></tr>
+  </table>
+  <p class="note" style="max-width:none">A detection is a box with a confidence score of 0.5 or more. Agreement is measured as intersection over union (IoU) between the highest-scoring box and the annotation.</p>
+
+  <div class="rgrid">
+    <div class="block"><div class="mono">Method</div>
+      <p>The baseline is RetinaFace, a widely used face detector trained on WIDER FACE, a collection of photographs of human faces.</p>
+      <p>To build a detector for faces in things, I fine-tuned the same network, which means training it further, for 20 rounds on 3,217 images from <i>Faces in Things</i>. In this MIT dataset, people drew boxes around faces they saw in everyday objects (Hamilton et al., 2024). The MIT team released the images but not their detector, so this model is my own reproduction.</p>
+      <p>On 1,320 <i>Faces in Things</i> images that neither model had seen, the baseline finds 5% of the marked faces and the fine-tuned detector finds 68%.</p></div>
+    <div class="block"><div class="mono">Results</div>
+      <p>The baseline finds 4 of the 50 faces in the test set. The fine-tuned detector finds all 50.</p>
+      <p>Finding a face and drawing the box in the right place are separate tests. The usual measure is IoU, intersection over union: how much the detector's box overlaps the person's box, from 0 (no overlap) to 1 (the same box). A match usually needs 0.5 or more. By that measure, the fine-tuned detector agrees with my box in 34 of 49 photographs, with a mean IoU of 0.57.</p>
+      <p>Most of the other 15 are not misses. In 11 of them, the centre of the detector's box sits inside my box, so it found the same face and drew it larger (6) or smaller (9). Counting these, it locates the face in 45 of 49 photographs. A face in bark has no clear outline, so two boxes drawn around it rarely line up exactly.</p>
+      <p>The fine-tuned detector also sees faces where people do not. At a confidence of 0.5 it reports a face in 40% of the control trees. Raising the bar to 0.9 cuts this to 4%, and it still finds 42 of the 50 test faces.</p></div>
+  </div>
+
+  <div class="block"><div class="mono">Visualisation</div>
+    <p>In this project, a detected face decides whether a tree sings in the choir or plays in the orchestra, so the choice of model changes who sings. With CLIP deciding, 45 of the 50 test trees join the choir. With the baseline, 4 do. With the fine-tuned detector, all 50 do, and 690 control trees join them.</p></div>
+
+  <figure class="bfig">
+    <video src="/web/blender/threshold.mp4" controls playsinline preload="metadata" poster="/web/blender/field_pareidolia.jpg"></video>
+    <figcaption>Each dot is one tree, 1,870 in all. Red dots are trees in which a person saw a face, through my annotation or a majority "yes" vote. Black dots are all the others. Each field shows one model. Trees are lined up from the lowest score at the front to the highest at the back, and a dot's height is its score, so the higher the dot, the surer the model is that it sees a face. The red-edged plane is the threshold. Trees above it join the choir, and the choir gets louder as more dots rise above it. CLIP and the baseline give almost every tree a score near 0, so their fields stay flat, with a narrow path of high scores at the back. The fine-tuned detector gives many trees middle scores, so its field rises as an even slope. Built and rendered in Blender through the Blender MCP connection.</figcaption>
+  </figure>
+  <div class="bstills">
+    <figure><img src="/web/blender/field_clip.jpg" alt="Dots ordered by CLIP score"><figcaption>CLIP, threshold 0.5</figcaption></figure>
+    <figure><img src="/web/blender/field_plain.jpg" alt="Dots ordered by the ordinary face detector"><figcaption>Baseline detector (RetinaFace), threshold 0.5</figcaption></figure>
+    <figure><img src="/web/blender/field_pareidolia.jpg" alt="Dots ordered by the pareidolia detector"><figcaption>Fine-tuned detector, threshold 0.5</figcaption></figure>
+  </div>
+
+  <div class="block"><div class="mono">Examples</div>
+    <p class="note" style="margin-top:6px">Left: baseline detector. Right: fine-tuned detector.<br>Each panel shows the highest-scoring detection: white if its confidence is 0.5 or more, grey if it is below 0.5.<br>Red: human annotation.</p></div>
+  <div class="examples">
+    <figure><img src="/web/research/ex_0022.jpg" alt="Bramble: baseline and fine-tuned detector compared"><figcaption>Bramble. Baseline: no detection. Fine-tuned: confidence 0.991, IoU 0.88.</figcaption></figure>
+    <figure><img src="/web/research/ex_0019.jpg" alt="Professor Oak: baseline and fine-tuned detector compared"><figcaption>Professor Oak. Baseline: confidence 0.047, IoU 0.68. Fine-tuned: confidence 0.995, IoU 0.90.</figcaption></figure>
+    <figure><img src="/web/research/ex_0032.jpg" alt="Birdie: baseline and fine-tuned detector compared"><figcaption>Birdie. Baseline: confidence 0.080, IoU 0.00. Fine-tuned: confidence 0.989, IoU 0.82.</figcaption></figure>
+    <figure><img src="/web/research/ex_0018.jpg" alt="Willa: baseline and fine-tuned detector compared"><figcaption>Willa. Baseline: no detection. Fine-tuned: confidence 0.996, IoU 0.82.</figcaption></figure>
+  </div>
+  <p style="margin-top:28px"><a href="#log">Method and limitations in the working log ▸</a></p>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="cols">
+    <div><div class="aboutpic" tabindex="0"><img src="/web/plate_headshot.png" alt="Halftone close-up of the face in the silk floss tree"><img class="real" src="/web/plate_headshot_photo.jpg" alt="Photo of the same close-up"></div><div class="dim" style="font-size:11px;margin-top:10px">Silk floss tree · Shenzhen</div></div>
+    <div>
+      
+      <h2 style="font-size:clamp(40px,4.6vw,72px);white-space:nowrap">A tree with a face</h2>
+      <div class="block"><div class="mono">Where it started</div>
+        <p>On a slope in a park in Shenzhen, there is a tree I often walk past. Its trunk swells like a bottle, pale grey-green, with small thorns. Halfway up, two knots sit side by side. Below them, a curved scar runs across the bark.</p>
+        <p>I have always looked at it with wonder. I could not stop thinking about how two knots and a scar could look so much like a human face. Many trees like it stand along that slope, and when I walked past them on the footpath, they felt like a choir.</p>
+        <p style="font-size:20px">These trees are silk floss trees (Ceiba speciosa, 美丽异木棉), planted all over the Pearl River Delta for their pink flowers in autumn.</p></div>
+      <div class="block"><div class="mono">The project</div>
+        <p style="font-size:22px">TreeChoir collects photos of trees from around the world and looks for faces in their bark. Trees whose photos show a face are assigned to the choir. The other trees become instruments in the orchestra, and the part of the tree shown in the photo (bark, leaves, roots and so on) decides which instrument. Every visitor meets a tree pal, hears its story, and then listens to the whole forest play.</p>
+        <p style="font-size:22px"><a href="#log">Working log: how the data was made ▸</a></p></div>
+      <div class="block"><div class="mono">Author</div>
+        <p>I am Ying Lin (林颖), a student in Design for Performance and Interaction (DfPI) at the Bartlett School of Architecture, UCL. TreeChoir is my project for the Digital Skills coding module.</p></div>
+      <div class="block"><div class="mono">Credits</div>
+        <p style="font-family:var(--mono);font-size:13px;line-height:1.6;opacity:.75">Tree photos: iNaturalist (open licences), Wikimedia Commons, and photos collected by the author.<br>Sounds: Freesound and Wikimedia Commons (open licences).<br>Stories: written by a local model (Ollama) from Wikipedia.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOG -->
+<section id="log">
+  <h2>TreeChoir — Working Log</h2>
+  <div style="max-width:1040px">
+    <div class="block"><div class="mono">Starting point</div>
+      <p>I noticed a face in the bark of a tree in Lianhuashan Park, Shenzhen. I imagined what might happen if that tree could sing, and if the trees around it could play along.</p></div>
+
+    <div class="block"><div class="mono">1. Dataset and sources</div>
+      <p>I worked with <b>2,617 photographs and 193 audio recordings</b>. The photo counts describe the collected dataset before filtering for the website.</p>
+      <table class="t">
+        <tr><th>Data</th><th>Count</th><th>Source and collection method</th></tr>
+        <tr><td>General tree photographs</td><td>2,000</td><td><a href="https://www.inaturalist.org/" target="_blank">iNaturalist</a> API. Species and country queries returned 50 photographs for each of 40 species.</td></tr>
+        <tr><td>Candidate tree-face photographs</td><td>488</td><td><a href="https://commons.wikimedia.org/" target="_blank">Wikimedia Commons</a> API. Search terms related to faces in trees produced a candidate set for filtering.</td></tr>
+        <tr><td>Candidate face and mask photographs</td><td>79</td><td><a href="https://www.inaturalist.org/projects/human-faces-and-masks-in-nature" target="_blank">Human Faces and Masks in Nature</a> on iNaturalist.</td></tr>
+        <tr><td>Hand-selected tree faces</td><td>50</td><td>My manually collected set of photographs in which I saw a face. These became the pool of tree pals.</td></tr>
+        <tr><td>Tree and forest recordings</td><td>193</td><td><a href="https://freesound.org/" target="_blank">Freesound</a>. The collection contains 138 recordings across eight instrument groups and 55 more across six forest or vegetation groups.</td></tr>
+        <tr><td>Species reference text</td><td>Looked up by species</td><td>Wikipedia summaries supply background facts for the tree-pal stories. The 50 saved stories are generated outputs.</td></tr>
+      </table>
+      <p style="font-size:18px">The download records keep source URLs and available attribution and licence information. The tree records also include species and location where supplied.</p></div>
+
+    <div class="block"><div class="mono">2. Processing and model choices</div>
+      <table class="t">
+        <tr><th>Model or method</th><th>Role in the project</th></tr>
+        <tr><td><b>OpenCV Haar cascade</b></td><td>I ran the same frontal face detector at two sensitivity settings to see whether a detector designed for human faces would respond to bark patterns. I also used it to find the visitor’s face for the tree-pal match. CLIP then compares that face, in grey, with the face regions of the 50 manually collected trees and picks the most similar one.</td></tr>
+        <tr><td><b>OpenAI CLIP ViT-B/32</b></td><td>I used image–text similarity to compare photos with descriptions of faces in bark, ordinary bark, tree parts and other subjects. This let me test categories through prompts and reuse image embeddings for text search and tentative species guesses.</td></tr>
+        <tr><td><b>Llama 3.2 via Ollama</b></td><td>I used a local language model to give each tree pal a name and a short first-person story. The prompt uses Wikipedia background where available. The tree’s memories are fictional.</td></tr>
+        <tr><td><b>MediaPipe Face Landmarker and Hand Landmarker</b></td><td>Face blendshapes supply mouth and eye measurements. Hand landmarks and handedness let the browser assign separate jobs to the two hands. I mapped these measurements to musical controls.</td></tr>
+        <tr><td><b>Image processing and audio synthesis</b></td><td>I used grayscale, Gaussian blur, Canny edges and halftone rendering to show different readings of the same photographs. Web Audio oscillators give the four choir parts different pitches. Resonant filters shape the vowels, while the orchestra plays the recorded sounds.</td></tr>
+      </table></div>
+
+    <div class="block"><div class="mono">3. Tests, problems and adjustments</div>
+      <div class="step"><b>1</b><div><p style="margin-top:0"><b>The face detector was too strict, then too permissive.</b> The standard setting returned a box in 264 of 2,617 images. The sensitive setting returned one in 2,191, often on ordinary bark or in the wrong place. I kept both readings for comparison, used CLIP’s face-in-bark score and my hand-selected set to assign choir membership, and let visitors mark where they see a face.</p></div></div>
+      <div class="step"><b>2</b><div><p style="margin-top:0"><b>Search titles brought in unrelated images.</b> Words like “wood” returned portraits and monuments. I added image-based filtering with CLIP and a stricter threshold for the curated search results. A Transformers API change also broke the embedding pipeline. I adjusted feature extraction and cached the image index so the website could reuse it.</p></div></div>
+      <div class="step"><b>3</b><div><p style="margin-top:0"><b>The voice assignments were uneven.</b> CLIP frequently chose the same apparent persona. I sorted choir entries using the persona scores and split them into four sections. These sections are musical assignments for the work.</p></div></div>
+      <div class="step"><b>4</b><div><p style="margin-top:0"><b>The orchestra covered the choir.</b> I separated the synthesized voices from the recordings, restricted each instrument group to its own recording category, and lowered accompaniment levels. Clicking a group pauses the other orchestra tracks during live conducting so the choir can continue singing alongside the selected group.</p></div></div>
+      <div class="step"><b>5</b><div><p style="margin-top:0"><b>The boxes were in the wrong place.</b> The sensitive detector said most of my trees had faces. But when I looked at where it had drawn the boxes, almost none were on the face I saw. They were in random places on the bark. That was when I realised the machine's idea of a face might be different from mine, and I wanted to find out how. I drew the face I saw on all 50 of my trees, so that each model's box could be checked against mine.</p></div></div></div>
+
+    <div class="block"><div class="mono">4. Current outcome</div>
+      <p>The website brings together a searchable photo collection, a tree-pal encounter, a visitor face-marking activity, and a playable choir and orchestra. Trees with faces sing in four sections. The other tree images become instruments according to the part shown. Leaves become strings, branches become brass, bark becomes percussion, and fruit becomes mallets and bells. A Blender export arranges the ensembles in a 3D scene.</p>
+      <p>In the camera performance, the visitor shapes <b>A, E, I, O or U</b> with their mouth. Closing the eyes lowers the pitch and opening them wide raises it. The right hand selects bass, tenor, alto or soprano with one to four fingers, or brings in all four with a fist. Opening the left hand raises the orchestra volume and closing it quiets the orchestra.</p></div>
+
+    <div class="block"><div class="mono">5. A pareidolia detector</div>
+      <p>I first wanted to use the detector from <i>Seeing Faces in Things</i> (Hamilton et al., ECCV 2024), but its weights were not released. I fine-tuned RetinaFace (ResNet-50, pretrained on photos of people) on the 3,217 training photos of their <i>Faces in Things</i> dataset for 20 rounds on a laptop GPU (about three hours). The dataset has boxes but no eye or mouth points, so only the box and face/no-face parts of the model were trained.</p>
+      <p>I then compared five readings on my 50 trees and on 1,727 ordinary iNaturalist tree photos: Haar strict and sensitive, CLIP, RetinaFace, and the fine-tuned RetinaFace. Results are in section V of the site. The scripts are in the <code>pareidolia/</code> folder; every tree's scores are in <code>analysis/detector_scores.csv</code>.</p>
+      <p>The same scores drive the Blender scene: each tree is a dot, its height is a model's face score, and a moving plane is the threshold above which a tree sings.</p></div>
+
+    <div class="block"><div class="mono">6. Limitations and open questions</div>
+      <p>The face boxes on my trees were drawn by one person, me. The votes are few (82) and I do not know who cast them. 50 trees is a small test set.</p>
+      <p>The pareidolia detector is my own reproduction, not the authors' model, so its numbers can differ from the paper. It learned from web images (LAION), in which tree bark is a small part.</p>
+      <p>Voice parts are a rough guess. CLIP ranked the trees from most child-like to most old-man-like, and I split the line into four equal sections.</p>
+      <p>The choir assumes a face that moves in a typical way. I have not tested who it fails for. That is the next question.</p>
+      <p>The tree stories are written by a local language model (Ollama) from Wikipedia summaries of the species. They are fiction and may contain mistakes.</p></div>
+
+
+    <div class="block"><div class="mono">Live numbers (from the current data)</div><table class="t" id="logTable"></table><div class="dim" style="font-size:12px" id="logNote"></div></div>
+    <p style="margin-top:28px"><a href="#about">← Back to About</a></p>
+  </div>
+</section>
+
+<footer><span>TreeChoir · DfPI · UCL Bartlett · 2026</span><span>© 2026 Ying Lin</span><span id="foot" hidden></span></footer>
+<div class="modal" id="modal"><div class="box"><div class="mono sig" id="mTitle"></div><p id="mText"></p><div class="dim" id="mSrc" style="font-size:11px;margin-bottom:16px"></div><button class="btn" onclick="modal.classList.remove('on')">Close</button></div></div>
+<div class="toast" id="toast"></div>
+<button class="snd" id="siteSnd" type="button" aria-label="Play the sound">▶ PLAY</button>
+<button class="btn sig" id="stopAll">■ Stop sound</button>
+
+<script>
+let TREES=[],BY={},SOUNDS={},VOTES={},MARKS={},STORIES={},view=[],shown=0,filter="all",PAL=null;
+const $=s=>document.querySelector(s);
+const PART_SND={"leaves":"leaves","branches":"branches","bark":"bark","fruit":"fruit","flowers":"flowers","roots":"roots","whole tree":"whole_tree","needles":"needles"};
+const INSTR={"leaves":"Strings","branches":"Brass","bark":"Percussion","fruit":"Mallets & bells","flowers":"Woodwinds","roots":"Low strings","whole tree":"Organ & harp","needles":"Harp & celesta"};
+const VOICES=["SOPRANO","ALTO","TENOR","BASS"];
+function toast(t,ms=3500){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",ms);}
+function route(){const id=(location.hash||"#cover").slice(1);if(id!=="ensemble"&&typeof sStream!=="undefined"&&sStream)singOff();document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav .links a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+id));window.scrollTo(0,0);if(id==="log")buildLog();}
+window.addEventListener("hashchange",route);
+const nameOf=t=>(STORIES[t.id]&&STORIES[t.id].name)||t.label;
+const kindOf=t=>t.common_name||t.species||(t.species_guess||"");
+
+async function boot(){
+  const r=await fetch("/api/trees").then(r=>r.json());TREES=r.trees;TREES.forEach(t=>BY[t.id]=t);VOTES=r.votes||{};MARKS=r.marks||{};
+  SOUNDS=await fetch("/api/sounds").then(r=>r.json());STORIES=await fetch("/api/stories").then(r=>r.json());
+  const choir=TREES.filter(t=>t.ensemble==="choir").length;
+  $("#status").textContent=`${TREES.length} trees · ${choir} singers · ${TREES.length-choir} players`;
+  $("#foot").textContent=`${TREES.length} trees · ${Object.values(SOUNDS).flat().length} sounds`;
+  const chips=[["all","All"],["choir","Choir"],["orchestra","Orchestra"],...Object.keys(PART_SND).map(p=>["part:"+p,p])];
+  $("#chips").innerHTML=chips.map(([k,l])=>`<button class="chip ${k==="all"?"on":""}" data-k="${k}">${l}</button>`).join("");
+  $("#chips").onclick=e=>{const k=e.target.dataset.k;if(!k)return;filter=k;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===k));$("#searchInfo").textContent="";applyFilter();};
+  if(!boot.done){applyFilter();buildStage();route();vLoad();boot.done=true;}
+  else{applyFilter();buildStage();}
+  if(r.clip!=="ready"&&!r.clip.startsWith("unavailable")){$("#status").textContent=`checking photos… ${r.clip}`;setTimeout(boot,20000);}
+}
+function applyFilter(){
+  view=TREES.filter(t=>filter==="all"||(filter==="choir"&&t.ensemble==="choir")||(filter==="orchestra"&&t.ensemble==="orchestra")||
+    (filter==="part:bark"&&(t.tree_part==="bark"||t.source.startsWith("mine")))||(filter.startsWith("part:")&&filter!=="part:bark"&&t.ensemble==="orchestra"&&t.tree_part===filter.slice(5)));
+  view.sort((a,b)=>(b.source.startsWith("mine"))-(a.source.startsWith("mine"))||(b.ensemble==="choir")-(a.ensemble==="choir"));
+  $("#grid").innerHTML="";shown=0;more();
+}
+function drawMarks(face,t,img){
+  face.querySelectorAll(".mk").forEach(m=>m.remove());
+  if(!img.dataset.state||img.dataset.state!=="photo")return;
+  (MARKS[t.id]||[]).forEach(b=>{const m=document.createElement("div");m.className="mk";Object.assign(m.style,{left:b[0]*100+"%",top:b[1]*100+"%",width:b[2]*100+"%",height:b[3]*100+"%"});face.appendChild(m);});
+}
+function card(t,opts={}){
+  const d=document.createElement("div");d.className="card";
+  const role=t.ensemble==="choir"?(t.voice_part||"VOICE")+" · choir":(INSTR[t.tree_part]||"orchestra");
+  const place=t.country_query&&t.country_query!=="worldwide"?t.country_query:(t.place_guess||"");
+  const n=(MARKS[t.id]||[]).length;
+  d.innerHTML=`<div class="face"><img alt=""><span class="flip"></span></div>
+   <div class="name">${nameOf(t)}</div>
+   <div class="meta"><span class="dim">${kindOf(t)&&kindOf(t)!==nameOf(t)?kindOf(t)+(place?" · ":""):""}${place}</span><span class="${t.ensemble==="choir"?"sig":""}">${role}</span></div>
+   ${n?`<div class="dim" style="font-size:10.5px;margin-top:6px">${n} ${n>1?"people":"person"} marked a face here</div>`:""}
+   <div class="acts"><button data-a="snd">♪ listen</button><button data-a="story">✎ story</button><button data-a="mark">□ mark the face</button></div>`;
+  const face=d.querySelector(".face"),img=face.querySelector("img"),lab=face.querySelector(".flip");
+  const states=[["halftone",t.halftone],["lines",t.lines],["photo",t.photo]];let i=opts.photo?2:0;
+  const show=()=>{img.src=states[i][1];img.dataset.state=states[i][0];lab.textContent="↻ "+states[i][0];drawMarks(face,t,img);};show();
+  let drawing=false,start=null,live=null;
+  face.onmousedown=e=>{if(!drawing)return;const r=face.getBoundingClientRect();start=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];live=document.createElement("div");live.className="mk mine";face.appendChild(live);};
+  face.onmousemove=e=>{if(!drawing||!start)return;const r=face.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    Object.assign(live.style,{left:Math.min(x,start[0])*100+"%",top:Math.min(y,start[1])*100+"%",width:Math.abs(x-start[0])*100+"%",height:Math.abs(y-start[1])*100+"%"});};
+  face.onmouseup=async e=>{if(!drawing||!start)return;const r=face.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    const box=[Math.min(x,start[0]),Math.min(y,start[1]),Math.abs(x-start[0]),Math.abs(y-start[1])];start=null;
+    if(box[2]<0.04||box[3]<0.04){live.remove();toast("Draw a bigger box around the face");return;}
+    const res=await fetch("/api/mark",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.id,box})}).then(r=>r.json());
+    MARKS[t.id]=res.marks;drawing=false;face.classList.remove("drawing");d.querySelector('[data-a="mark"]').classList.remove("on");live.remove();drawMarks(face,t,img);toast(`Thank you — ${res.marks.length} ${res.marks.length>1?"people have":"person has"} marked this face`);};
+  face.onclick=()=>{if(drawing)return;face.classList.add("turn");setTimeout(()=>{i=(i+1)%3;show();face.classList.remove("turn");},220);};
+  d.querySelector('[data-a="snd"]').onclick=e=>{e.stopPropagation();const b=e.target;if(b.classList.contains("on")){stopClips();return;}stopClips();b.classList.add("on");b.textContent="■ stop";playTree(t);};
+  d.querySelector('[data-a="story"]').onclick=e=>{e.stopPropagation();story(t);};
+  d.querySelector('[data-a="mark"]').onclick=e=>{e.stopPropagation();drawing=!drawing;e.target.classList.toggle("on",drawing);face.classList.toggle("drawing",drawing);
+    if(drawing){i=2;show();toast("Drag a box around the face you see");}};
+  return d;
+}
+function more(){const g=$("#grid");view.slice(shown,shown+48).forEach(t=>g.appendChild(card(t)));shown+=48;$("#more").style.display=shown<view.length?"block":"none";}
+$("#more").onclick=more;
+$("#searchForm").onsubmit=async e=>{e.preventDefault();const q=$("#q").value.trim();if(!q){applyFilter();return;}
+  const r=await fetch("/api/search?q="+encodeURIComponent(q)).then(r=>r.json());view=r.ids.map(i=>BY[i]).filter(Boolean);
+  $("#searchInfo").textContent=`${view.length} trees for “${q}”`;$("#grid").innerHTML="";shown=0;more();};
+
+// ---------- sound
+let AC;const playing=[];
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();return AC;}
+function playUrl(url,vol=0.8,loop=false){$("#stopAll").style.display="block";const a=new Audio(url);a.volume=vol;a.loop=loop;a.play().catch(()=>{});playing.push(a);return a;}
+function pick(group){const l=SOUNDS[group]||SOUNDS["whole_tree"]||Object.values(SOUNDS).flat();return l&&l.length?l[Math.floor(Math.random()*l.length)]:null;}
+const PITCH={SOPRANO:440,ALTO:277.18,TENOR:164.81,BASS:110};
+function voice(part,dur=4,vol=0.12){$("#stopAll").style.display="block";const c=ac(),t0=c.currentTime,o=c.createOscillator(),g=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),lfo=c.createOscillator(),lg=c.createGain(),m=c.createGain();
+  o.type="sawtooth";o.frequency.value=PITCH[part]||220;lfo.frequency.value=5;lg.gain.value=(PITCH[part]||220)*0.012;lfo.connect(lg).connect(o.frequency);
+  f1.type="bandpass";f1.frequency.value=800;f1.Q.value=6;f2.type="bandpass";f2.frequency.value=1150;f2.Q.value=6;
+  o.connect(f1).connect(m);o.connect(f2).connect(m);m.connect(g).connect(c.destination);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.8);g.gain.setValueAtTime(vol,t0+dur-1);g.gain.linearRampToValueAtTime(0,t0+dur);
+  o.start(t0);lfo.start(t0);o.stop(t0+dur);lfo.stop(t0+dur);}
+function playTree(t){
+  if(t.ensemble==="choir"){voice(t.voice_part||"ALTO",4,0.14);const s=pick(t.sound_group);if(s){playUrl(s.url,0.35);}toast(`${nameOf(t)} sings ${(t.voice_part||"alto").toLowerCase()}`);}
+  else{const s=pick(PART_SND[t.tree_part]||"whole_tree");if(s){playUrl(s.url,0.8);toast(`${t.tree_part} ▸ ${INSTR[t.tree_part]} · “${s.title}” by ${s.author}`);}else toast("No sound for this part yet");}
+}
+// ---------- stage
+function buildStage(){
+  const st=$("#stage"),cd0=$("#conductor");st.innerHTML="";const W=st.clientWidth||1340;
+  const choir=TREES.filter(t=>t.ensemble==="choir"),orch=TREES.filter(t=>t.ensemble==="orchestra"),groups=[];
+  const parts=Object.keys(PART_SND).filter(p=>orch.some(t=>t.tree_part===p));
+  // a concert stage seen from above: you conduct from the front, the orchestra sits in a half circle
+  // around you, the choir stands on curved risers at the back (like the trees on the slope in Lianhuashan)
+  const H=st.clientHeight||680,cx=W/2,cy=H-112,rad=d=>d*Math.PI/180;
+  const arc=(rx,ry,a0,a1,i,n)=>{const a=rad(n>1?a0+(a1-a0)*i/(n-1):(a0+a1)/2);return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)];};
+  VOICES.forEach((v,i)=>{const [x,y]=arc(W*0.34,H*0.66,240,300,i,4);groups.push({kind:"choir",key:v,members:choir.filter(t=>(t.voice_part||"ALTO")===v),x,y});});
+  parts.forEach((p,i)=>{const u=-0.42+0.84*(parts.length>1?i/(parts.length-1):0.5),x=cx+u*W,y=cy-H*0.36*Math.sqrt(1-(u/0.5)**2);groups.push({kind:"orch",key:p,members:orch.filter(t=>t.tree_part===p),x,y});});
+  // guide arcs: only the upper half, and never wider or taller than the stage box
+  const ell=(rx,ry,dash)=>{rx=Math.min(rx,W/2-28);ry=Math.min(ry,cy-28);return `<path d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}" fill="none" stroke="rgba(17,17,17,.16)" stroke-width="1" ${dash?'stroke-dasharray="3 6"':''}/>`;};
+  st.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${ell(W*0.30,H*0.57)}${ell(W*0.34,H*0.66)}${ell(W*0.38,H*0.75)}${ell(W*0.5,H*0.36,1)}</svg>`);
+  const row=(x,y,txt)=>{const d=document.createElement("div");d.className="mono dim";Object.assign(d.style,{position:"absolute",left:x+"px",top:y+"px",fontSize:"11px"});d.textContent=txt;st.appendChild(d);};
+  const cd=cd0;if(cd){st.appendChild(cd);cd.style.left=cx+"px";cd.style.top=cy+"px";}
+  groups.forEach(gp=>{if(!gp.members.length)return;const el=document.createElement("div");el.className="pile";el.dataset.key=gp.key;
+    el.style.left=gp.x+"px";el.style.top=gp.y+"px";
+    let sample=gp.members.slice().sort(()=>Math.random()-.5).slice(0,6);
+    if(PAL&&gp.members.includes(PAL)){sample=[PAL,...sample.filter(x=>x!==PAL)].slice(0,6);el.classList.add("pal");}
+    const spots=[[-62,-70],[62,-70],[-62,70],[62,70],[0,-90],[0,90]];
+    el.innerHTML=sample.map((t,k)=>`<img src="${t.halftone}" style="transform:rotate(${(Math.random()*12-6).toFixed(1)}deg) translate(${k*3-8}px,${-k*3}px);--dx:${spots[k][0]}px;--dy:${spots[k][1]}px;--r2:${(Math.random()*6-3).toFixed(1)}deg">`).join("")+
+      `<div class="cap"><b>${gp.kind==="choir"?gp.key:INSTR[gp.key]}</b>${gp.kind==="choir"?"choir":gp.key} · ${gp.members.length}</div>`;
+    el.onclick=()=>{if(sStream&&gp.kind==="orch"){conductGroup(gp.key,el);return;}if(el.classList.contains("playing")&&!sStream){stopClips();return;}stopClips();el.classList.add("playing");
+      if(gp.kind==="choir"){voice(gp.key,6,0.16);const s=pick("whole_tree");if(s)playUrl(s.url,0.3);}else{const s=pick(PART_SND[gp.key]);if(s)playUrl(s.url,0.8);}
+      toast(gp.kind==="choir"?`${gp.key} · ${gp.members.length} singers — click again to stop`:`${gp.key} ▸ ${INSTR[gp.key]} · ${gp.members.length} players — click again to stop`);};
+    st.appendChild(el);});
+}
+let singing=false,loops=[];
+function stopAll(){if(typeof singOff==="function"&&sStream)singOff();stopClips();}
+function stopClips(){loops.forEach(a=>a.pause());playing.forEach(a=>a.pause());loops=[];playing.length=0;if(AC){AC.close();AC=null;}singing=false;$("#singBtn").textContent="▶ Hear them together";if($("#singBtn2"))$("#singBtn2").textContent="▶ Hear them together";
+  document.querySelectorAll(".pile.playing").forEach(p=>p.classList.remove("playing"));document.querySelectorAll('[data-a="snd"].on').forEach(b=>{b.classList.remove("on");b.textContent="♪ listen";});if(!sStream)$("#stopAll").style.display="none";}
+$("#stopAll").onclick=stopAll;
+$("#singBtn").onclick=()=>{
+  if(singing){stopClips();return;}
+  singing=true;$("#singBtn").textContent="■ Stop";
+  const counts=VOICES.map(v=>TREES.filter(t=>t.ensemble==="choir"&&(t.voice_part||"ALTO")===v).length),mx=Math.max(1,...counts);
+  const sing=()=>{if(!singing)return;VOICES.forEach((v,i)=>{if(counts[i])voice(v,8,0.05+0.11*counts[i]/mx);});if(PAL)voice(PAL.voice_part||"ALTO",8,0.2);setTimeout(sing,7000);};sing();
+  Object.values(PART_SND).forEach(g=>{const s=pick(g);if(s&&SOUNDS[g])loops.push(playUrl(s.url,0.22,true));});
+};
+if($("#blenderBtn"))$("#blenderBtn").onclick=async()=>{toast("Sending the orchestra and choir to Blender…",8000);
+  const r=await fetch("/api/blender",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json());
+  toast(r.ok?"Built in Blender ✓ — the choir as four inks, the orchestra as rings of dots. In Blender press Numpad 0, then Space to listen":(r.reply?"Blender error: "+r.reply.slice(0,160):r.hint),10000);};
+
+async function openCam(){
+  if(!window.isSecureContext)throw new Error("Open the page at http://127.0.0.1:5050 (not a 192.168… address) — Chrome only allows the camera there.");
+  try{return await navigator.mediaDevices.getUserMedia({video:true});}
+  catch(e){const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+    if(cams.length){try{return await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:cams[0].deviceId}}});}catch(e2){e=e2;}}
+    if(e.name==="NotFoundError")throw new Error("Chrome cannot see any camera. Windows Settings ▸ Privacy & security ▸ Camera ▸ turn on “Let desktop apps access your camera”. Then check chrome://settings/content/camera.");
+    if(e.name==="NotReadableError")throw new Error("The camera is busy — close the Windows Camera app, Teams/Zoom, and other tabs using it.");
+    if(e.name==="NotAllowedError")throw new Error("Camera blocked — click the icon left of the address bar and allow the camera.");
+    throw e;}}
+// ---------- sing with your face (MediaPipe Face Landmarker)
+const VOWELS={a:[800,1200],e:[400,2000],i:[300,2300],o:[450,800],u:[325,700]};
+let FL=null,sStream=null,sLive=null,sRAF=null;
+async function loadFL(){
+  const ver="0.10.14",v=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${ver}`);
+  const fs=await v.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${ver}/wasm`);
+  FL=await v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+    outputFaceBlendshapes:true,runningMode:"VIDEO",numFaces:1});
+  HL=await v.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"},
+    runningMode:"VIDEO",numHands:2});}
+let HL=null;
+function liveChoir(c){
+  const out=c.createGain();out.gain.value=0;out.connect(c.destination);const f1=c.createBiquadFilter(),f2=c.createBiquadFilter();
+  f1.type=f2.type="bandpass";f1.Q.value=f2.Q.value=7;f1.connect(out);f2.connect(out);
+  const vg={};
+  const oscs=VOICES.map(v=>{const hz=PITCH[v],o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();g.gain.value=1;vg[v]=g;o.type="sawtooth";o.frequency.value=hz;o._base=hz;l.frequency.value=4.5+Math.random();lg.gain.value=hz*0.01;l.connect(lg).connect(o.frequency);o.connect(g);g.connect(f1);g.connect(f2);o.start();l.start();return [o,l];});
+  return {c,out,f1,f2,oscs,vg};}
+// hands: is a finger stretched out? (tip further from the wrist than its middle joint)
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function fingersUp(h){return [[8,6],[12,10],[16,14],[20,18]].filter(([t,p])=>d2(h[t],h[0])>d2(h[p],h[0])*1.12).length;}
+function handOpen(h){const palm=d2(h[0],h[9])||1;const r=[8,12,16,20].reduce((a,i)=>a+d2(h[i],h[0]),0)/4/palm;return Math.max(0,Math.min(1,(r-0.95)/0.9));}
+function readVowel(b){
+  const g=k=>b[k]||0,jaw=g("jawOpen"),puck=g("mouthPucker"),fun=g("mouthFunnel"),smile=(g("mouthSmileLeft")+g("mouthSmileRight"))/2,str=(g("mouthStretchLeft")+g("mouthStretchRight"))/2;
+  const open=Math.max(jaw,fun,puck*0.8,(smile+str)*0.5);
+  if(open<0.08)return [null,0];
+  if(puck>0.45&&jaw<0.25)return ["u",open];
+  if(fun>0.3||puck>0.35)return ["o",open];
+  if(jaw>0.35)return ["a",open];
+  if(smile+str>0.5)return ["i",open];
+  return ["e",open];}
+function sLoop(){
+  const v=$("#sVideo");if(!sStream)return;
+  if(sLive.c.state==="suspended")sLive.c.resume();
+  if(FL&&v.readyState>=2){const now=performance.now(),res=FL.detectForVideo(v,now),t=sLive.c.currentTime;
+    // ---- right hand: 1-4 fingers = soprano / alto / tenor / bass ; left hand: fist = quiet orchestra, open = loud
+    let voice=null,vol=null;
+    if(HL){const hr=HL.detectForVideo(v,now);(hr.landmarks||[]).forEach((h,i)=>{
+      // the camera picture is not mirrored, so MediaPipe's "Right" is the visitor's LEFT hand
+      const label=(hr.handedness[i]&&hr.handedness[i][0].categoryName)||"";const mine=label==="Right"?"left":"right";
+      if(mine==="left")vol=handOpen(h);else{const n=fingersUp(h);if(n>=1&&n<=4)voice=["BASS","TENOR","ALTO","SOPRANO"][n-1];}});}
+    if(vol!==null)orchLoops.forEach(a=>a.volume=Math.min(1,0.02+vol*0.7));
+    VOICES.forEach(vc=>sLive.vg[vc].gain.setTargetAtTime(!voice||vc===voice?1:0,t,0.05));
+    const bs=res.faceBlendshapes&&res.faceBlendshapes[0];
+    if(bs){const b={};bs.categories.forEach(c=>b[c.categoryName]=c.score);const [vw,open]=readVowel(b);
+      // ---- eyes: wide open = high, half closed = middle, closed = low (about one octave in total)
+      const eye=1-((b.eyeBlinkLeft||0)+(b.eyeBlinkRight||0))/2+((b.eyeWideLeft||0)+(b.eyeWideRight||0))/4;
+      const semis=Math.round(-7+Math.max(0,Math.min(1.2,eye))*10),k=Math.pow(2,semis/12);
+      sLive.oscs.forEach(([o])=>o.frequency.setTargetAtTime(o._base*k,t,0.06));
+      if(vw){sLive.f1.frequency.setTargetAtTime(VOWELS[vw][0],t,0.05);sLive.f2.frequency.setTargetAtTime(VOWELS[vw][1],t,0.05);sLive.out.gain.setTargetAtTime(Math.min(0.35,0.08+open*0.5),t,0.08);}
+      else sLive.out.gain.setTargetAtTime(0,t,0.1);
+      $("#sVowel").textContent=vw||"–";
+      $("#sInfo").innerHTML=(vw?"vowel “"+vw+"”":"mouth closed")+"<br>eyes ▸ pitch "+(semis>0?"+":"")+semis+
+        "<br>right hand ▸ "+(voice?voice.toLowerCase():"all voices")+"<br>left hand ▸ orchestra "+(vol===null?"–":Math.round(vol*100)+"%");
+      document.querySelectorAll('.pile').forEach(p=>p.classList.toggle("playing",!!vw&&VOICES.includes(p.dataset.key)&&(!voice||p.dataset.key===voice)));}
+    else{sLive.out.gain.setTargetAtTime(0,t,0.1);$("#sVowel").textContent="–";$("#sInfo").textContent="no face found";}}
+  sRAF=requestAnimationFrame(sLoop);}
+let orchLoops=[];
+function orchOn(){orchOff();Object.values(PART_SND).forEach(g=>{const s=pick(g);if(s&&SOUNDS[g]){const a=new Audio(s.url);a._g=g;a.loop=true;a.volume=0.12;a.play().catch(()=>{});orchLoops.push(a);}});}
+function orchOff(){orchLoops.forEach(a=>a.pause());orchLoops=[];}
+// while conducting with the camera: click an orchestra group to play only that group (click again for all)
+function conductGroup(key,el){const solo=el.classList.contains("solo");document.querySelectorAll(".pile.solo").forEach(p=>p.classList.remove("solo","playing"));
+  orchLoops.forEach(a=>{if(solo||a._g===PART_SND[key]){if(a.paused)a.play().catch(()=>{});}else a.pause();});
+  if(!solo){el.classList.add("solo","playing");toast(`Only ${INSTR[key]} now — click again for the whole orchestra`);}else toast("Whole orchestra");}
+function singOff(){if(sStream){sStream.getTracks().forEach(t=>t.stop());sStream=null;}cancelAnimationFrame(sRAF);
+  if(sLive){sLive.oscs.forEach(([o,l])=>{try{o.stop();l.stop();}catch(e){}});sLive.c.close();sLive=null;}orchOff();
+  $("#sVideo").srcObject=null;$("#conductor").classList.remove("live");$("#sOn").disabled=false;$("#sOn").textContent="● Sing with camera";$("#sVowel").textContent="–";$("#sInfo").textContent="vowel";
+  document.querySelectorAll('.pile.playing').forEach(p=>p.classList.remove("playing"));}
+$("#sOn").onclick=async()=>{if(sStream||sLive){singOff();return;}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();   // made inside the click
+  try{$("#sOn").disabled=true;$("#sInfo").textContent="loading face model…";
+    if(!FL)await loadFL();sStream=await openCam();$("#sVideo").srcObject=sStream;
+    sLive=liveChoir(ctx);await ctx.resume();orchOn();$("#conductor").classList.add("live");$("#sOn").disabled=false;$("#sOn").textContent="■ Stop singing";$("#stopAll").style.display="block";$("#sInfo").textContent="shape a vowel";sLoop();}
+  catch(e){ctx.close();$("#sOn").disabled=false;toast(e.message,12000);}};
+
+// ---------- story
+async function story(t){$("#mTitle").textContent=`${nameOf(t)} · writing…`;$("#mText").textContent="…";$("#mSrc").textContent="";modal.classList.add("on");
+  let r;try{r=await fetch("/api/story",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.id})}).then(r=>r.json());}
+  catch(e){r={story:"The story could not be written. Restart the interface (4_run_interface.bat) and try again."};}
+  if(r.name)STORIES[t.id]=r;$("#mTitle").textContent=r.name||nameOf(t);$("#mText").textContent=r.story;$("#mSrc").textContent=r.source?`Written by ${r.agent} from ${r.source}`:"";}
+// ---------- tree pal
+let stream;
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$("#video").srcObject=null;$("#pairBtn").disabled=true;$("#camBtn").textContent="● Turn on camera";}
+$("#camBtn").onclick=async()=>{if(stream){camOff();return;}try{stream=await openCam();$("#video").srcObject=stream;$("#pairBtn").disabled=false;$("#camBtn").textContent="■ Turn off camera";}catch(e){toast(e.message,12000);}};
+function spot(box,s){const d=document.createElement("div");d.className="spot";Object.assign(d.style,{left:(s[0]-s[2]/2)*100+"%",top:(s[1]-s[2]/2)*100+"%",width:s[2]*100+"%",height:s[2]*100+"%"});box.querySelectorAll(".spot").forEach(x=>x.remove());box.appendChild(d);}
+$("#pairBtn").onclick=async()=>{const v=$("#video"),c=document.createElement("canvas");c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+  const g=c.getContext("2d");g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);
+  toast("Looking for your face…");
+  const r=await fetch("/api/pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:c.toDataURL("image/jpeg",0.85)})}).then(r=>r.json());
+  if(!r.found){toast("No face found. Face the camera, with light on your face, and try again.",5000);return;}
+  const t=r.tree;PAL=t;
+  $("#palBox").innerHTML=`<img src="${t.photo}" alt="">`;
+  $("#youLbl").textContent="you";$("#pairLbl").textContent=kindOf(t)||"your tree pal";
+  $("#palText").innerHTML=`<div class="block"><div class="mono sig">Your tree pal</div><h2 style="font-size:56px;margin-top:8px" id="palName">${nameOf(t)}</h2><div class="palstory" id="palStory">…</div><div class="dim" style="font-size:13px;line-height:1.6">${nameOf(t)} sings ${(t.voice_part||"alto").toLowerCase()} in the choir.</div><a class="btn sig" href="#ensemble" style="margin-top:22px">Follow me to the orchestra and choir ▸</a></div>`;
+  const s=await fetch("/api/story",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.id})}).then(r=>r.json());
+  if(s.name){STORIES[t.id]=s;$("#palName").textContent=s.name;}
+  $("#palStory").textContent=(s.story||"")+" Thank you for finding me. Please follow me to our choir and orchestra, and listen to us play.";
+  buildStage();voice(t.voice_part||"ALTO",4,0.16);};
+// ---------- vote
+let vCur=null,vSeen=[],vMine=0;
+async function vLoad(){const r=await fetch("/api/vote/next?seen="+vSeen.join(",")).then(r=>r.json());vCur=r.tree;if(!vCur)return;
+  $("#vImg").src=vCur.photo;$("#vCount").textContent=`tree ${vSeen.length+1} of ${r.pool}`;$("#vYes").disabled=$("#vNo").disabled=false;}
+async function vCast(ans){if(!vCur)return;$("#vYes").disabled=$("#vNo").disabled=true;
+  const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:vCur.id,answer:ans})}).then(r=>r.json());
+  VOTES[vCur.id]=r.votes;vSeen.push(vCur.id);vMine++;const n=r.votes.yes+r.votes.no,pct=Math.round(100*r.votes.yes/n);
+  $("#verdict").innerHTML=`<div>${pct}% of ${n} ${n>1?"people":"person"} saw a face in this tree</div><div class="meter"><i style="width:${pct}%"></i></div><div class="dim">${nameOf(vCur)}</div>`;
+  $("#voteStats").innerHTML=[["You answered",vMine],["All answers",r.total_votes]].map(([k,v])=>`<div><span class="mono dim" style="font-size:11px">${k}</span><div style="font-family:var(--serif);font-size:44px">${v}</div></div>`).join("");
+  if(ans==="yes"){vMarkStart();return;}
+  setTimeout(vLoad,1300);}
+// after "yes": draw the face on the same picture (saved like the boxes drawn on the tree cards)
+let vMarking=false,vStart=null,vLive=null;
+function vMarkStart(){vMarking=true;$("#vFrame").classList.add("drawing");$("#vHint").textContent="Thank you. Where is the face? Drag a box around it, or press skip.";}
+function vMarkEnd(){vMarking=false;vStart=null;if(vLive){vLive.remove();vLive=null;}$("#vFrame").classList.remove("drawing");$("#vHint").textContent="";}
+const vPos=e=>{const r=$("#vFrame").getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];};
+$("#vFrame").onmousedown=e=>{if(!vMarking)return;vStart=vPos(e);vLive=document.createElement("div");vLive.className="mk";$("#vFrame").appendChild(vLive);};
+$("#vFrame").onmousemove=e=>{if(!vMarking||!vStart)return;const [x,y]=vPos(e);
+  Object.assign(vLive.style,{left:Math.min(x,vStart[0])*100+"%",top:Math.min(y,vStart[1])*100+"%",width:Math.abs(x-vStart[0])*100+"%",height:Math.abs(y-vStart[1])*100+"%"});};
+$("#vFrame").onmouseup=async e=>{if(!vMarking||!vStart)return;const [x,y]=vPos(e);
+  const box=[Math.min(x,vStart[0]),Math.min(y,vStart[1]),Math.abs(x-vStart[0]),Math.abs(y-vStart[1])];vStart=null;
+  if(box[2]<0.04||box[3]<0.04){vLive.remove();vLive=null;$("#vHint").textContent="That box is too small. Drag a bigger one around the face.";return;}
+  const t=vCur,res=await fetch("/api/mark",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.id,box})}).then(r=>r.json());
+  MARKS[t.id]=res.marks;$("#vHint").textContent="Saved. Next tree…";setTimeout(()=>{vMarkEnd();vLoad();},900);};
+$("#vYes").onclick=()=>vCast("yes");$("#vNo").onclick=()=>vCast("no");$("#vNext").onclick=()=>{if(vMarking){vMarkEnd();vLoad();return;}if(vCur)vSeen.push(vCur.id);vLoad();};
+// ---------- working log numbers
+function buildLog(){if(!TREES.length)return;
+  const grp=[["Manually collected","mine"],["Wikimedia Commons (tagged as faces)","curated"],["iNaturalist (ordinary trees)","inaturalist"]];
+  const pct=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+  let h="<tr><th>Group</th><th>Trees</th><th>Normal detector</th><th>Sensitive detector</th><th>CLIP &gt; 50%</th></tr>";
+  grp.forEach(([n,k])=>{const rs=TREES.filter(t=>t.source.startsWith(k));if(!rs.length)return;
+    const st=rs.filter(t=>+t.machine_strict_faces>0).length,gd=rs.filter(t=>+t.machine_guided_faces>0).length,cf=rs.filter(t=>+t.clip_face_score>0.5).length;
+    h+=`<tr><td>${n}</td><td>${rs.length}</td><td>${pct(st,rs.length)}</td><td>${pct(gd,rs.length)}</td><td>${pct(cf,rs.length)}</td></tr>`;});
+  const ch=TREES.filter(t=>t.ensemble==="choir");
+  h+=`<tr><td><b>Choir</b></td><td>${ch.length}</td><td colspan="3">${VOICES.map(v=>v.toLowerCase()+" "+ch.filter(t=>t.voice_part===v).length).join(" · ")}</td></tr>`;
+  h+=`<tr><td><b>Orchestra</b></td><td>${TREES.length-ch.length}</td><td colspan="3">${Object.keys(PART_SND).map(p=>p+" "+TREES.filter(t=>t.ensemble==="orchestra"&&t.tree_part===p).length).join(" · ")}</td></tr>`;
+  $("#logTable").innerHTML=h;
+  $("#logNote").textContent=`Sounds: ${Object.values(SOUNDS).flat().length} recordings in ${Object.keys(SOUNDS).length} groups · Faces marked by visitors: ${Object.values(MARKS).flat().length} · Votes: ${Object.values(VOTES).reduce((a,v)=>a+v.yes+v.no,0)}`;}
+boot();
+
+// cover: nav + footer + cover fit in one screen
+function setChrome(){const d=document.documentElement.style;d.setProperty("--chrome",($("nav").offsetHeight+$("footer").offsetHeight)+"px");d.setProperty("--foot",$("footer").offsetHeight+"px");}
+setChrome();addEventListener("resize",setChrome);
+// Site sound. Birdsong (Freesound 637563, kyles, CC0) plays on every page until the visitor pauses it,
+// and pauses by itself on the orchestra & choir page (III), where visitors make their own sound.
+// The four choir voices sing only on the title screen and fade out when the visitor clicks into the cover.
+// Browsers may block sound until the first click or key press; then it starts on the first touch anywhere.
+let choir=null,birds=null,muted=false,fadeT={};
+const onTitle=()=>(location.hash||"#cover")==="#cover"&&$("#cover").classList.contains("intro");
+const onStage=()=>location.hash==="#ensemble";
+function fadeTo(key,list,to,sec){clearInterval(fadeT[key]);if(sec<=0){list.forEach(a=>{a.g=to;a.volume=a.mix*to;if(to===0)a.pause();});sndLabel();return;}let g=list[0].g||0;const step=(to-g)/Math.max(1,sec*10);
+  fadeT[key]=setInterval(()=>{g=step>=0?Math.min(to,g+step):Math.max(to,g+step);list.forEach(a=>{a.g=g;a.volume=a.mix*g;});
+    if(g===to){clearInterval(fadeT[key]);if(to===0)list.forEach(a=>a.pause());sndLabel();}},100);}
+function track(url,mix){const a=new Audio(url);a.loop=true;a.volume=0;a.mix=mix;a.g=0;return a;}
+function startList(key,list,sec,want){return Promise.all(list.map(a=>a.play())).then(()=>{if(want())fadeTo(key,list,1,sec);else fadeTo(key,list,0,0.1);sndLabel();return true;}).catch(()=>{list.forEach(a=>a.pause());return false;});}
+function birdsOn(){if(muted||onStage())return Promise.resolve(true);if(!birds)birds=track("/web/audio/birds.mp3",0.6);return startList("b",[birds],2,()=>!muted&&!onStage());}
+function choirOn(){if(muted||!onTitle())return Promise.resolve(true);if(!choir)choir=["SOPRANO","ALTO","TENOR","BASS"].map(n=>track("/web/audio/choir_"+n+".wav?v=16f",0.06));return startList("c",choir,1.5,()=>!muted&&onTitle());}
+function choirOff(sec){if(choir&&!choir[0].paused)fadeTo("c",choir,0,sec);}
+function birdsOff(sec){if(birds&&!birds.paused)fadeTo("b",[birds],0,sec);}
+function soundUpdate(){if(onStage()){birdsOff(0);choirOff(0);}else birdsOn();if(onTitle())choirOn();else choirOff(3);}
+function sndLabel(){const on=(birds&&!birds.paused)||(choir&&!choir[0].paused),b=$("#siteSnd");b.textContent=on?"❚❚ PAUSE":"▶ PLAY";b.setAttribute("aria-label",on?"Pause the sound":"Play the sound");
+  b.hidden=onStage();sndLift();}
+Promise.all([birdsOn(),choirOn()]).then(r=>{if(r.includes(false)){const go=e=>{if(e.target.closest&&e.target.closest("#siteSnd"))return;
+  ["pointerdown","keydown","touchstart"].forEach(t=>removeEventListener(t,go,true));soundUpdate();};["pointerdown","keydown","touchstart"].forEach(t=>addEventListener(t,go,true));}});
+$("#cover").addEventListener("click",e=>{const c=$("#cover");if(c.classList.contains("intro")){e.preventDefault();e.stopPropagation();c.classList.remove("intro");choirOff(3);sndLabel();}},true);
+addEventListener("hashchange",()=>{soundUpdate();sndLabel();});
+$("#siteSnd").addEventListener("click",e=>{e.stopPropagation();const on=(birds&&!birds.paused)||(choir&&!choir[0].paused);
+  if(on){muted=true;[["b",birds?[birds]:null],["c",choir]].forEach(([k,l])=>{if(l){clearInterval(fadeT[k]);l.forEach(a=>{a.pause();a.g=0;a.volume=0;});}});sndLabel();}
+  else{muted=false;soundUpdate();}});
+// the TreeChoir link at top left goes back to the title-only cover; the choir starts again
+$("nav>a.mono").addEventListener("click",e=>{e.preventDefault();$("#cover").classList.add("intro");if(location.hash&&location.hash!=="#cover")history.pushState(null,"","#cover");route();soundUpdate();sndLabel();});
+sndLabel();
+// keep the pause button above the footer line whenever the footer is on screen
+function sndLift(){const f=$("footer").getBoundingClientRect();$("#siteSnd").style.bottom=Math.max(14,innerHeight-f.top+14)+"px";}
+addEventListener("scroll",sndLift,{passive:true});addEventListener("resize",sndLift);addEventListener("hashchange",()=>setTimeout(sndLift,50));sndLift();
+</script>
+</body>
+</html>

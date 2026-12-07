@@ -1,0 +1,51 @@
+# large downloaded data and generated analysis (about 900 MB)
+data/trees/
+data/faces_curated/
+data/tree_download/
+data/sounds/
+analysis/clip_embeddings.npz
+analysis/halftone/
+analysis/edges/
+analysis/faces/
+analysis/lines/
+analysis/dots/
+analysis/blender_audio/
+out/
+
+# pareidolia experiment: MIT dataset, RetinaFace code + weights, GPU environment
+data/faces_in_things/
+ext/
+pareidolia/weights/
+.venv-gpu/
+
+# secrets and logs
+freesound_key.txt
+interface_log.txt
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# old duplicates from an early mistake (the real files are in the project root)
+data/app.py
+data/analyze_faces.py
+data/web/
+data/*.bat
+
+# photos: published on OneDrive instead, after a licence check
+choir cover/
+analysis/pareidolia/*.jpg
+analysis/pareidolia/still_to_mark.jpg
+web/research/
+
+# not part of the submission: assistant notes, old page versions, unused texture, film planning
+CLAUDE.md
+.claude/
+web/index_v1.html
+web/index_v2.html
+web/bark_texture.png
+film/
+
+# twig letters cut from an alphabet image of unknown licence: keep out until the source is checked
+web/title_twigs.png
